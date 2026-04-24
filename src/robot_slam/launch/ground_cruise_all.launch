@@ -1,0 +1,126 @@
+<launch>
+    <!--
+        地面自主巡航总启动文件
+        文件位置：
+        src/robot_slam/launch/ground_cruise_all.launch
+
+        功能：
+        1. 启动比赛地图和导航系统
+        2. 启动视觉识别节点
+        3. 启动地面自主巡航主程序
+        4. 启动语音唤醒节点
+
+        正式比赛建议运行：
+        roslaunch robot_slam ground_cruise_all.launch
+    -->
+
+
+    <!-- ===================================================== -->
+    <!-- 1. 比赛地图参数 -->
+    <!-- ===================================================== -->
+
+    <!-- 比赛地图文件，默认使用前面设置的 craic_ground.yaml -->
+    <arg name="map_name" default="craic_ground.yaml" />
+
+
+    <!-- ===================================================== -->
+    <!-- 2. 摄像头参数 -->
+    <!-- ===================================================== -->
+
+    <!--
+        摄像头图像话题。
+
+        常见值：
+        /usb_cam/image_raw
+        /camera/image_raw
+        /camera/color/image_raw
+
+        如果你的摄像头话题不是默认值，启动时这样改：
+        roslaunch robot_slam ground_cruise_all.launch image_topic:=/camera/color/image_raw
+    -->
+    <arg name="image_topic" default="/usb_cam/image_raw" />
+
+
+    <!-- ===================================================== -->
+    <!-- 3. 语音唤醒参数 -->
+    <!-- ===================================================== -->
+
+    <!-- 唤醒词模型路径 -->
+    <arg
+        name="start_model_path"
+        default="$(find robot_slam)/resources/models/start.pmdl" />
+
+    <!-- 唤醒灵敏度 -->
+    <arg
+        name="sensitivity"
+        default="0.60" />
+
+
+    <!-- ===================================================== -->
+    <!-- 4. 启动导航系统 -->
+    <!-- ===================================================== -->
+
+    <!--
+        navigation.launch 会启动：
+        map_server
+        amcl
+        move_base
+
+        注意：
+        它不会启动底盘驱动和激光雷达驱动。
+        如果你的底盘和雷达需要单独启动，请在比赛前先启动它们，
+        或者把对应 launch include 到本文件最前面。
+    -->
+    <include file="$(find robot_slam)/launch/navigation.launch">
+        <arg name="map_name" value="$(arg map_name)" />
+    </include>
+
+
+    <!-- ===================================================== -->
+    <!-- 5. 启动视觉识别节点 -->
+    <!-- ===================================================== -->
+
+    <!--
+        vlm_node.launch 会启动：
+        identify_service.py
+
+        它会等待主程序发布 /task_image_trigger，
+        然后识别任务信息图像，并发布 /task_id。
+    -->
+    <include file="$(find abot_vlm)/launch/vlm_node.launch">
+        <arg name="image_topic" value="$(arg image_topic)" />
+    </include>
+
+
+    <!-- ===================================================== -->
+    <!-- 6. 启动地面自主巡航主程序 -->
+    <!-- ===================================================== -->
+
+    <!--
+        multi_goal.launch 会启动：
+        nav_demo_ground.py
+
+        主程序会等待 /start_mission。
+        没有语音唤醒前，机器人不会运动。
+    -->
+    <include file="$(find robot_slam)/launch/multi_goal.launch" />
+
+
+    <!-- ===================================================== -->
+    <!-- 7. 启动语音唤醒节点 -->
+    <!-- ===================================================== -->
+
+    <!--
+        GameStart.launch 会启动：
+        start.py
+
+        语音唤醒成功后发布 /start_mission，
+        nav_demo_ground.py 收到后开始比赛。
+    -->
+    <include file="$(find robot_slam)/launch/GameStart.launch">
+        <arg name="model_path" value="$(arg start_model_path)" />
+        <arg name="sensitivity" value="$(arg sensitivity)" />
+        <arg name="play_audio_after_wakeup" value="false" />
+    </include>
+
+</launch>

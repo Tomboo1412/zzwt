@@ -1,0 +1,42 @@
+<launch>
+    <!--
+        地面自主巡航视觉识别启动文件
+
+        本文件负责启动：
+        src/abot_vlm/scripts/identify_service.py
+
+        功能：
+        1. 等待主程序发布 /task_image_trigger
+        2. 从摄像头图像中截取当前画面
+        3. 调用视觉大模型识别任务点编号
+        4. 发布识别结果到 /task_id 和 /task_id_text
+
+        注意：
+        这里不再启动 calculate.py。
+        calculate.py 是算式识别逻辑，不适合地面自主巡航任务。
+    -->
+
+    <!-- 摄像头图像话题 -->
+    <!-- 如果你的摄像头话题不是 /usb_cam/image_raw，启动时可以覆盖：
+         roslaunch abot_vlm vlm_node.launch image_topic:=/你的摄像头话题
+    -->
+    <arg name="image_topic" default="/usb_cam/image_raw" />
+
+    <!-- 识别图片保存目录，方便赛前查看识别图片是否清楚 -->
+    <arg name="save_dir" default="/tmp/craic_ground_images" />
+
+    <!-- 火山引擎 / 豆包 OpenAI 兼容接口地址 -->
+    <arg name="base_url" default="https://ark.cn-beijing.volces.com/api/v3" />
+
+    <node
+        name="task_image_identifier"
+        pkg="abot_vlm"
+        type="identify_service.py"
+        output="screen">
+
+        <param name="image_topic" value="$(arg image_topic)" />
+        <param name="save_dir" value="$(arg save_dir)" />
+        <param name="base_url" value="$(arg base_url)" />
+
+    </node>
+</launch>

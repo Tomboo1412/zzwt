@@ -1,0 +1,55 @@
+<launch>
+    <!--
+        地面自主巡航语音启动 launch 文件
+
+        本文件负责启动：
+        src/robot_slam/scripts/start.py
+
+        功能：
+        1. 加载唤醒词模型 start.pmdl
+        2. 监听语音唤醒词
+        3. 唤醒成功后发布 /start_mission
+        4. nav_demo_ground.py 收到 /start_mission 后开始比赛
+    -->
+
+    <!-- 唤醒词模型路径 -->
+    <arg
+        name="model_path"
+        default="$(find robot_slam)/resources/models/start.pmdl" />
+
+    <!-- 唤醒灵敏度，范围一般是 0.0 到 1.0，越高越容易唤醒 -->
+    <arg
+        name="sensitivity"
+        default="0.60" />
+
+    <!--
+        是否在 start.py 中播放本地音频。
+
+        这里默认 false。
+        因为“比赛开始”播报已经交给 nav_demo_ground.py 处理，
+        避免 start.py 和 nav_demo_ground.py 重复播报。
+    -->
+    <arg
+        name="play_audio_after_wakeup"
+        default="false" />
+
+    <node
+        name="voice_start_node"
+        pkg="robot_slam"
+        type="start.py"
+        output="screen">
+
+        <param
+            name="model_path"
+            value="$(arg model_path)" />
+
+        <param
+            name="sensitivity"
+            value="$(arg sensitivity)" />
+
+        <param
+            name="play_audio_after_wakeup"
+            value="$(arg play_audio_after_wakeup)" />
+
+    </node>
+</launch>

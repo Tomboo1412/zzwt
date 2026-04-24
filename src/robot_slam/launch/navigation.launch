@@ -1,0 +1,38 @@
+<launch>
+    <!--
+        地面自主巡航 navigation.launch
+
+        本文件负责启动：
+        1. map_server：加载比赛地图
+        2. move_base：路径规划和避障
+        3. amcl：机器人在地图中的定位
+
+        注意：
+        这里默认地图改成 craic_ground.yaml。
+        你需要先建图并保存：
+        src/robot_slam/maps/craic_ground.yaml
+        src/robot_slam/maps/craic_ground.pgm
+    -->
+
+    <!-- 不使用仿真时间，真实机器人必须 false -->
+    <param name="use_sim_time" value="false" />
+
+    <!-- 比赛地图名称 -->
+    <!-- 你保存地图后，把 yaml 和 pgm 放到 robot_slam/maps/ 目录下 -->
+    <arg name="map_name" default="craic_ground.yaml" />
+
+    <!-- 地图服务器 -->
+    <node
+        name="map_server"
+        pkg="map_server"
+        type="map_server"
+        args="$(find robot_slam)/maps/$(arg map_name)"
+        output="screen" />
+
+    <!-- move_base 导航规划 -->
+    <include file="$(find robot_slam)/launch/include/move_base.launch.xml" />
+
+    <!-- AMCL 定位 -->
+    <include file="$(find robot_slam)/launch/include/amcl.launch.xml" />
+
+</launch>

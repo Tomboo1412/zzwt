@@ -1,0 +1,79 @@
+<launch>
+    <!--
+        地面自主巡航 move_base 启动文件
+
+        本文件负责启动 move_base，并加载导航相关参数：
+
+        1. costmap_common_params.yaml
+           通用 costmap 参数：机器人尺寸、雷达、障碍物膨胀
+
+        2. global_costmap_params.yaml
+           全局代价地图：基于比赛地图规划大方向路线
+
+        3. local_costmap_params.yaml
+           局部代价地图：实时识别随机挡板并避障
+
+        4. dwa_local_planner_params.yaml
+           DWA 局部规划器：控制速度、转弯、到点精度
+
+        5. move_base_params.yaml
+           move_base 基础参数：规划频率、恢复机制、规划器选择
+
+        6. global_planner_params.yaml
+           全局规划器参数
+    -->
+
+    <node
+        pkg="move_base"
+        type="move_base"
+        name="move_base"
+        output="screen"
+        respawn="false">
+
+        <!--
+            通用 costmap 参数分别加载到 global_costmap 和 local_costmap 命名空间下。
+            这样全局地图和局部地图都会知道机器人尺寸、雷达话题和障碍物膨胀参数。
+        -->
+        <rosparam
+            file="$(find robot_slam)/params/carto/costmap_common_params.yaml"
+            command="load"
+            ns="global_costmap" />
+
+        <rosparam
+            file="$(find robot_slam)/params/carto/costmap_common_params.yaml"
+            command="load"
+            ns="local_costmap" />
+
+        <!-- 全局代价地图参数 -->
+        <rosparam
+            file="$(find robot_slam)/params/carto/global_costmap_params.yaml"
+            command="load" />
+
+        <!-- 局部代价地图参数 -->
+        <rosparam
+            file="$(find robot_slam)/params/carto/local_costmap_params.yaml"
+            command="load" />
+
+        <!-- DWA 局部规划器参数 -->
+        <rosparam
+            file="$(find robot_slam)/params/carto/dwa_local_planner_params.yaml"
+            command="load" />
+
+        <!-- move_base 基础参数 -->
+        <rosparam
+            file="$(find robot_slam)/params/carto/move_base_params.yaml"
+            command="load" />
+
+        <!-- GlobalPlanner 参数 -->
+        <rosparam
+            file="$(find robot_slam)/params/carto/global_planner_params.yaml"
+            command="load" />
+
+        <!-- 速度话题 -->
+        <remap from="cmd_vel" to="/cmd_vel" />
+
+        <!-- 里程计话题 -->
+        <remap from="odom" to="/odom" />
+
+    </node>
+</launch>
